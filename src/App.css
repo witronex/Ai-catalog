@@ -1,0 +1,685 @@
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+
+/* ---- AI Catalog styles ---- */
+
+/* Фон: падающие белые точки (не перехватывают клики) */
+.fallingDots {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.fallingDot {
+  position: absolute;
+  top: -8vh;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
+  /* Без явной длительности shorthand даёт 0s — точки «стоят». */
+  animation-name: fallingDotFall;
+  animation-duration: var(--fall-duration, 14s);
+  animation-delay: var(--fall-delay, 0s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  opacity: 0.55;
+  will-change: transform;
+}
+
+/* На светлом фоне белые точки почти не видны — чуть заметные «снежинки» */
+@media (prefers-color-scheme: light) {
+  .fallingDot {
+    background: rgba(100, 100, 130, 0.12);
+    box-shadow: none;
+    opacity: 0.7;
+  }
+}
+
+@keyframes fallingDotFall {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(110vh) translateX(8px);
+    opacity: 0.08;
+  }
+}
+
+.appShell {
+  position: relative;
+  z-index: 1;
+  padding: 32px 20px 48px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.pageHeader {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 72px;
+  padding: 0 8px 12px;
+}
+
+/* Заголовок по центру, лёгкий сдвиг вправо для баланса с кнопкой «Админ» */
+.pageHeaderContent {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-left: 56px;
+  padding-right: 240px;
+}
+
+.pageHeaderActions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btnActive {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.pageTitle {
+  margin: 0 0 10px;
+  font-size: 34px;
+  letter-spacing: -0.9px;
+}
+
+.pageSubtitle {
+  margin: 0;
+  opacity: 0.9;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .pageHeaderContent {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .pageHeaderActions {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: 8px;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.18s ease,
+    filter 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btnPrimary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btnPrimary:hover {
+  box-shadow: var(--shadow);
+  filter: brightness(1.06);
+}
+
+.btnSecondary {
+  background: var(--social-bg);
+  color: var(--text-h);
+  border-color: var(--border);
+}
+
+.btnSecondary:hover {
+  box-shadow: var(--shadow);
+  filter: brightness(1.03);
+}
+
+.btnSmall {
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.btnGhost {
+  background: transparent;
+  color: var(--text-h);
+  border-color: var(--border);
+}
+
+.btnGhost:hover {
+  background: var(--social-bg);
+}
+
+.btnDanger {
+  background: rgba(209, 26, 42, 0.12);
+  color: #e11d48;
+  border-color: rgba(209, 26, 42, 0.35);
+}
+
+.btnDanger:hover {
+  background: rgba(209, 26, 42, 0.2);
+  box-shadow: 0 4px 14px rgba(209, 26, 42, 0.15);
+}
+
+.filterPanel {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding: 8px 0 4px;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.filterLabel {
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+/* Тёмный стиль select: светлый текст на тёмном фоне — хороший контраст */
+.filterSelect {
+  padding: 10px 36px 10px 12px;
+  border-radius: 10px;
+  min-width: 240px;
+  font-size: 16px;
+  cursor: pointer;
+  color: #f3f4f6;
+  background-color: #1e1f26;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23e5e7eb' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  border: 1px solid #3f4250;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.filterSelect:hover {
+  border-color: #5b5f72;
+  background-color: #25262f;
+}
+
+.filterSelect:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.35);
+}
+
+.filterSelect option {
+  background: #1e1f26;
+  color: #f3f4f6;
+}
+
+.cardsSection {
+  padding-top: 4px;
+}
+
+.emptyState {
+  padding: 26px 10px;
+  color: var(--text-h);
+  opacity: 0.85;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+/* Иначе содержимое карточки (кнопка) может вылезать за сетку */
+.cardsGrid > * {
+  min-width: 0;
+}
+
+.aiCard {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 240px;
+  text-align: left;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    background 0.22s ease;
+}
+
+.aiCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
+  border-color: rgba(192, 132, 252, 0.35);
+}
+
+.aiCard--manage:hover {
+  border-color: rgba(192, 132, 252, 0.45);
+}
+
+.aiCard--manage {
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .aiCard {
+    background: rgba(22, 23, 29, 0.5);
+  }
+
+  .aiCard:hover {
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.aiCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.aiCardToolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.aiCardTitle {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text-h);
+}
+
+.aiCardDescription {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.35;
+  opacity: 0.95;
+}
+
+.aiCardBadges {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.02);
+  font-size: 12px;
+  color: var(--text-h);
+}
+
+.badgeAccent {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.aiCard .btnPrimary {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.25;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.aiCard .btnSmall:hover {
+  transform: translateY(-1px);
+}
+
+.adminPanel {
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .adminPanel {
+    background: rgba(0, 0, 0, 0.15);
+  }
+}
+
+.adminForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.formRowTwoCols {
+  gap: 14px;
+}
+
+.formRowTwoCols {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.formInline {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formLabel {
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.formInput,
+.formTextarea {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-size: 16px;
+  color: var(--text-h);
+}
+
+/* Селекты в админке — те же тёмные стили, что и фильтры на главной */
+.adminPanel .formSelect {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 36px 10px 12px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  color: #f3f4f6;
+  background-color: #1e1f26;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23e5e7eb' d='M3 4.5L6 8l3-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  border: 1px solid #3f4250;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.adminPanel .formSelect:hover {
+  border-color: #5b5f72;
+  background-color: #25262f;
+}
+
+.adminPanel .formSelect:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.35);
+}
+
+.adminPanel .formSelect option {
+  background: #1e1f26;
+  color: #f3f4f6;
+}
+
+.formTextarea {
+  resize: vertical;
+}
+
+.formError {
+  margin: 0;
+  color: #d11a2a;
+  font-size: 14px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.formActions .btnPrimary {
+  min-width: 240px;
+}
