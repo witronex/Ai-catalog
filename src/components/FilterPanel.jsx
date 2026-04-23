@@ -1,9 +1,5 @@
-import {
-  ACCESS_TYPE_LABELS,
-  ACCESS_TYPE_ORDER,
-  CATEGORY_LABELS,
-  CATEGORY_ORDER,
-} from '../data/aiData.js'
+import { ACCESS_TYPE_ORDER, CATEGORY_ORDER } from '../data/aiData.js'
+import { useApp } from '../store/AppContext.jsx'
 
 export default function FilterPanel({
   selectedCategory,
@@ -11,11 +7,13 @@ export default function FilterPanel({
   onCategoryChange,
   onAccessTypeChange,
 }) {
+  const { t } = useApp()
+
   return (
-    <section className="filterPanel" aria-label="Фильтры">
+    <section className="filterPanel" aria-label={t('filters.category')}>
       <div className="filterGroup">
         <label className="filterLabel" htmlFor="categorySelect">
-          Категория
+          {t('filters.category')}
         </label>
         <select
           id="categorySelect"
@@ -23,10 +21,10 @@ export default function FilterPanel({
           value={selectedCategory}
           onChange={(e) => onCategoryChange(e.target.value)}
         >
-          <option value="all">Все категории</option>
+          <option value="all">{t('filters.allCategories')}</option>
           {CATEGORY_ORDER.map((key) => (
             <option key={key} value={key}>
-              {CATEGORY_LABELS[key] ?? key}
+              {t(`category.${key}`)}
             </option>
           ))}
         </select>
@@ -34,7 +32,7 @@ export default function FilterPanel({
 
       <div className="filterGroup">
         <label className="filterLabel" htmlFor="accessTypeSelect">
-          Тип доступа
+          {t('filters.access')}
         </label>
         <select
           id="accessTypeSelect"
@@ -42,10 +40,10 @@ export default function FilterPanel({
           value={selectedAccessType}
           onChange={(e) => onAccessTypeChange(e.target.value)}
         >
-          <option value="all">Любой</option>
+          <option value="all">{t('filters.anyAccess')}</option>
           {ACCESS_TYPE_ORDER.map((key) => (
             <option key={key} value={key}>
-              {ACCESS_TYPE_LABELS[key] ?? key}
+              {t(`access.${key}`)}
             </option>
           ))}
         </select>
@@ -53,4 +51,3 @@ export default function FilterPanel({
     </section>
   )
 }
-

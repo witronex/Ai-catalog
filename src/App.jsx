@@ -1,19 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
-import initialAiServices from './data/aiData.js'
 import FallingDots from './components/FallingDots.jsx'
+import ToastHost from './components/ToastHost.jsx'
 import Home from './pages/Home.jsx'
 import Admin from './pages/Admin.jsx'
+import Login from './pages/Login.jsx'
+import { useApp } from './store/AppContext.jsx'
 
-function App() {
-  // Основной список сервисов: стартовые данные берём из `aiData.js`,
-  // а новые сервисы добавляются через `useState`.
-  const [services, setServices] = useState(initialAiServices)
+function AppRoutes() {
+  const { services, isAdmin } = useApp()
 
-  // Простая навигация между страницами без роутера.
   const [page, setPage] = useState('home')
-
-  // Фильтры.
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedAccessType, setSelectedAccessType] = useState('all')
 
@@ -24,29 +21,18 @@ function App() {
       const accessOk =
         selectedAccessType === 'all' ||
         service.accessType === selectedAccessType
-
       return categoryOk && accessOk
     })
   }, [services, selectedCategory, selectedAccessType])
 
-  function handleAddService(newService) {
-    setServices((prev) => [newService, ...prev])
-    setPage('home')
-  }
-
-  function handleDeleteService(id) {
-    setServices((prev) => prev.filter((s) => s.id !== id))
-  }
-
-  function handleEditService(updated) {
-    setServices((prev) =>
-      prev.map((s) => (s.id === updated.id ? updated : s)),
-    )
-  }
+  useEffect(() => {
+    if (page === 'admin' && !isAdmin) setPage('home')
+  }, [page, isAdmin])
 
   return (
     <>
       <FallingDots />
+      <ToastHost />
       <div className="appShell">
         {page === 'home' ? (
           <Home
@@ -55,16 +41,23 @@ function App() {
             selectedAccessType={selectedAccessType}
             onCategoryChange={setSelectedCategory}
             onAccessTypeChange={setSelectedAccessType}
-            onOpenAdmin={() => setPage('admin')}
-            onDeleteService={handleDeleteService}
-            onEditService={handleEditService}
+            onOpenAdmin={() => {
+              if (isAdmin) setPage('admin')
+            }}
+            onOpenLogin={() => setPage('login')}
           />
-        ) : (
-          <Admin onAdd={handleAddService} onGoHome={() => setPage('home')} />
-        )}
+        ) : null}
+        {page === 'login' ? (
+          <Login onGoHome={() => setPage('home')} />
+        ) : null}
+        {page === 'admin' && isAdmin ? (
+          <Admin onGoHome={() => setPage('home')} />
+        ) : null}
       </div>
     </>
   )
 }
 
-export default App
+export default function App() {
+  return <AppRoutes />
+}

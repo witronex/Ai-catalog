@@ -1,128 +1,134 @@
-import {
-  ACCESS_TYPE_LABELS,
-  CATEGORY_LABELS,
-} from '../data/aiData.js'
+import { useMemo, useState } from 'react'
+import { useApp } from '../store/AppContext.jsx'
+import { authorLabelForReview } from '../utils/displayName.js'
+import { getServiceDescription } from '../utils/serviceText.js'
+import StarRating from './StarRating.jsx'
 
-const VALID_CATEGORIES = ['chat', 'images', 'video', 'code']
-const VALID_ACCESS = ['free', 'paid', 'freemium']
+export default function AiCard({ service }) {
+  const {
+    t,
+    lang,
+    currentUser,
+    users,
+    getReviews,
+    getAverageRating,
+    addReview,
+    isFavorite,
+    toggleFavorite,
+  } = useApp()
 
-export default function AiCard({
-  service,
-  manageMode,
-  actionsOpen,
-  onToggleActions,
-  onDelete,
-  onEdit,
-}) {
-  const categoryLabel =
-    CATEGORY_LABELS[service.category] ?? service.category ?? '—'
-  const accessLabel =
-    ACCESS_TYPE_LABELS[service.accessType] ?? service.accessType ?? '—'
+  const [reviewText, setReviewText] = useState('')
+  const [reviewRating, setReviewRating] = useState(5)
 
-  function handleDelete(e) {
-    e.stopPropagation()
-    if (!window.confirm(`Удалить «${service.name}» из каталога?`)) return
-    onDelete(service.id)
+  const categoryLabel = t(`category.${service.category}`)
+  const accessLabel = t(`access.${service.accessType}`)
+
+  const reviews = useMemo(() => getReviews(service.id), [getReviews, service.id])
+  const avg = getAverageRating(service.id)
+  const fav = isFavorite(service.id)
+  const descriptionText = getServiceDescription(service, lang)
+  const alreadyReviewed = Boolean(
+    currentUser && reviews.some((r) => r.userId === currentUser.id),
+  )
+
+  function handleSubmitReview(e) {
+    e.preventDefault()
+    if (!currentUser || !reviewText.trim()) return
+    addReview(service.id, { text: reviewText, rating: reviewRating })
+    setReviewText('')
+    setReviewRating(5)
   }
-
-  /** Редактирование через простые prompt — без отдельной страницы. */
-  function handleEdit(e) {
-    e.stopPropagation()
-    const name = window.prompt('Название сервиса', service.name)
-    if (name === null) return
-    const trimmedName = name.trim()
-    if (!trimmedName) {
-      window.alert('Название не может быть пустым.')
-      return
-    }
-
-    const description = window.prompt('Краткое описание', service.description)
-    if (description === null) return
-    const trimmedDesc = description.trim()
-    if (!trimmedDesc) {
-      window.alert('Описание не может быть пустым.')
-      return
-    }
-
-    const categoryRaw = window.prompt(
-      'Категория: chat | images | video | code',
-      service.category,
-    )
-    if (categoryRaw === null) return
-    const category = categoryRaw.trim().toLowerCase()
-    if (!VALID_CATEGORIES.includes(category)) {
-      window.alert('Неверная категория. Используйте: chat, images, video, code.')
-      return
-    }
-
-    const accessRaw = window.prompt(
-      'Тип доступа: free | paid | freemium',
-      service.accessType,
-    )
-    if (accessRaw === null) return
-    const accessType = accessRaw.trim().toLowerCase()
-    if (!VALID_ACCESS.includes(accessType)) {
-      window.alert('Неверный тип. Используйте: free, paid, freemium.')
-      return
-    }
-
-    const url = window.prompt('Ссылка на сайт (URL)', service.url)
-    if (url === null) return
-    const trimmedUrl = url.trim()
-    if (!trimmedUrl) {
-      window.alert('Ссылка не может быть пустой.')
-      return
-    }
-
-    onEdit({
-      ...service,
-      name: trimmedName,
-      description: trimmedDesc,
-      category,
-      accessType,
-      url: trimmedUrl,
-    })
-  }
-
-  function handleCardClick() {
-    if (!manageMode) return
-    onToggleActions()
-  }
-
-  const showToolbar = manageMode && actionsOpen
 
   return (
-    <article
-      className={`aiCard${manageMode ? ' aiCard--manage' : ''}`}
-      onClick={handleCardClick}
-    >
+    <article className="aiCard">
       <div className="aiCardTop">
-        <h3 className="aiCardTitle">{service.name}</h3>
-        {showToolbar ? (
-          <div className="aiCardToolbar">
+        <div className="aiCardTitleRow">
+          <h3 className="aiCardTitle">{service.name}</h3>
+          {currentUser ? (
             <button
               type="button"
-              className="btn btnSmall btnGhost"
-              onClick={handleEdit}
+              className={`btn btnIcon favBtn${fav ? ' favBtn--on' : ''}`}
+              title={fav ? t('card.unfavorite') : t('card.favorite')}
+              onClick={() => toggleFavorite(service.id)}
             >
-              Редактировать
+              {fav ? '★' : '☆'}
             </button>
-            <button
-              type="button"
-              className="btn btnSmall btnDanger"
-              onClick={handleDelete}
-            >
-              Удалить
-            </button>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
 
-      <p className="aiCardDescription">{service.description}</p>
+      <div className="aiCardRatingRow">
+        <span className="aiCardRatingLabel">{t('card.avgRating')}:</span>
+        {avg != null ? (
+          <>
+            <span className="aiCardRatingStars" aria-hidden>
+              ★
+            </span>
+            <span className="aiCardRatingValue">{avg.toFixed(1)}</span>
+          </>
+        ) : (
+          <span className="aiCardRatingValue">{t('card.noRating')}</span>
+        )}
+      </div>
+
+      <p className="aiCardDescription">{descriptionText}</p>
 
       <div className="aiCardBadges">
         <span className="badge">{categoryLabel}</span>
         <span className="badge badgeAccent">{accessLabel}</span>
+      </div>
+
+      <div className="aiCardReviews" role="region" aria-label={t('card.reviewsTitle')}>
+        <h4 className="aiCardReviewsTitle">{t('card.reviewsTitle')}</h4>
+        {reviews.length === 0 ? (
+          <p className="aiCardNoReviews">{t('card.noReviews')}</p>
+        ) : (
+          <ul className="aiCardReviewList">
+            {reviews.map((r) => (
+              <li key={r.id} className="aiCardReviewItem">
+                <div className="aiCardReviewMeta">
+                  <StarRating value={r.rating} readOnly />
+                  <span className="aiCardReviewAuthor">
+                    {authorLabelForReview(r.userId, users)}
+                  </span>
+                  <span className="aiCardReviewDate">
+                    {new Date(r.date).toLocaleDateString(
+                      lang === 'en' ? 'en-US' : 'ru-RU',
+                    )}
+                  </span>
+                </div>
+                <p className="aiCardReviewText">{r.text}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {currentUser ? (
+          alreadyReviewed ? (
+            <p className="aiCardReviewDone">{t('card.reviewAlready')}</p>
+          ) : (
+            <form className="aiCardReviewForm" onSubmit={handleSubmitReview}>
+              <label className="formLabel">{t('card.ratingStars')}</label>
+              <StarRating value={reviewRating} onChange={setReviewRating} />
+              <label className="formLabel" htmlFor={`rev-${service.id}`}>
+                {t('card.reviewText')}
+              </label>
+              <textarea
+                id={`rev-${service.id}`}
+                className="formTextarea formTextarea--sm"
+                rows={2}
+                value={reviewText}
+                onChange={(e) => setReviewText(e.target.value)}
+                placeholder={t('card.reviewText')}
+              />
+              <button type="submit" className="btn btnSmall btnPrimary">
+                {t('card.submitReview')}
+              </button>
+            </form>
+          )
+        ) : (
+          <p className="aiCardLoginHint">{t('card.loginToReview')}</p>
+        )}
       </div>
 
       <a
@@ -130,9 +136,8 @@ export default function AiCard({
         href={service.url}
         target="_blank"
         rel="noreferrer"
-        onClick={(e) => e.stopPropagation()}
       >
-        Перейти на сайт
+        {t('card.visitSite')}
       </a>
     </article>
   )
